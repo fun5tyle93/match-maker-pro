@@ -23,7 +23,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '3.5.4', date: '2026-12-03', kind: 'patch', prs: [],
+    version: '3.5.4', date: '2026-12-03', kind: 'patch', prs: [46],
     title: 'Sicherheits-Updates der Abhängigkeiten',
     changes: [
       'React Router auf 7.18.7 (zwei bekannte Lücken geschlossen; für diese App kaum ausnutzbar, trotzdem aktualisiert).',
