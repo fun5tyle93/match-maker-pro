@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.5.4', date: '2026-12-03', kind: 'patch', prs: [46],
+    title: 'Sicherheits-Updates der Abhängigkeiten',
+    changes: [
+      'React Router auf 7.18.7 (zwei bekannte Lücken geschlossen; für diese App kaum ausnutzbar, trotzdem aktualisiert).',
+      'Entwicklungswerkzeuge aktualisiert, damit sind auch die Lücken in cross-spawn und minimatch geschlossen; npm audit meldet 0 Lücken.',
+      'Dazu kleinere Updates (Supabase-Client 2.120, Vite 8.4, Vitest, ESLint, Icons).',
+    ],
+  },
+  {
     version: '3.5.3', date: '2026-12-03', kind: 'patch', prs: [45],
     title: 'Zusammenführen: klarere Erfolgsmeldung',
     changes: [
