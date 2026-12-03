@@ -113,7 +113,7 @@ describe('describePlayerAdminError', () => {
   });
 
   it('passes on the readable message of the database function (raise exception)', () => {
-    const message = 'Beide Spieler stehen in der Liga "Liga Eins". Bitte dort zuerst eine der Zeilen bereinigen.';
+    const message = 'Der Spieler "Test Anni" hat in einer der gewählten Ligen keine Zeile.';
     expect(describePlayerAdminError('merge', { code: 'P0001', message })).toBe(message);
   });
 

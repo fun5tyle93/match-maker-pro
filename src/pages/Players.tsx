@@ -327,7 +327,9 @@ const Players = () => {
               variant="destructive"
               disabled={busy || !mergeReady}
               onClick={async () => {
-                if (merging && mergeInto && await perform('merge', () => mergePlayers(merging.id, mergeInto.ref, mergeScope === 'all' ? undefined : mergeLeagues), `„${merging.displayName}“ ist jetzt „${mergeInto.name}“${mergeScope === 'all' ? '' : ` (in ${plural(mergeLeagues.length, 'Liga', 'Ligen')})`}`, CHECK_HINT)) {
+                if (merging && mergeInto && await perform('merge', () => mergePlayers(merging.id, mergeInto.ref, mergeScope === 'all' ? undefined : mergeLeagues), mergeScope === 'all'
+                  ? `„${merging.displayName}“ ist jetzt „${mergeInto.name}“`
+                  : `„${merging.displayName}“ in ${plural(mergeLeagues.length, 'Liga', 'Ligen')} mit „${mergeInto.name}“ zusammengeführt`, CHECK_HINT)) {
                   closeMerge();
                 }
               }}
