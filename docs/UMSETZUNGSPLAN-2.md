@@ -3,6 +3,12 @@
 Stand: 13.11.2026. Erstellt nach einer Prüfung der Umsetzung von `docs/UMSETZUNGSPLAN.md`.
 Dieser Plan ist für ein Sprachmodell geschrieben, das ihn ohne Rückfragen abarbeiten soll. Lies ihn **vollständig**, bevor du anfängst.
 
+> **Stand der Umsetzung (23.11.2026):** Alle sechs Punkte sind umgesetzt und live (PR #36 bis #41, Backup-Repository PR #1). Abweichungen vom Text unten, so umgesetzt:
+> - **Punkt 3, Zusammenführen:** Auf Wunsch des Nutzers lehnt `merge_players` gleiche Ligen **nicht** ab, sondern addiert die Zeilen (alle zehn Spalten, ebenso die Startbestände). Neu ist ein dritter Parameter `p_leagues`: `NULL` = ganz zusammenführen, sonst nur die Zeilen der gewählten Ligen (beide Spieler bleiben). Der Dialog fragt, wo zusammengeführt wird, und zeigt eine Vorschau je Liga. Abschnitt 3.2 unten beschreibt noch den ursprünglichen Entwurf; maßgeblich ist die Migration `supabase/migrations/20261114100000_player_admin.sql` mit den Tests `scripts/test-player-admin.sql`. Nachgearbeitet in Umsetzungsplan 3 (Hinweis auf die Ligenprüfung, Warnung beim Teil-Zusammenführen).
+> - **Punkt 3, die vier doppelten Zeilen der Ewigen Tabelle:** am 13.11.2026 per Datenkorrektur zusammengelegt (Summe in einer Zeile, feste Identität); seither gibt es keine Liga-Zeile ohne Identität. SQL im privaten Backup-Repository (`zuordnung/`).
+> - **Punkt 5:** die einfachere Variante (Feld `unsupported` entfernt).
+> - **Abschnitt 7, Nr. 1:** erledigt; die Ligenprüfung der Ewigen Tabelle ist stimmig.
+
 **Reihenfolge (verbindlich):** 1 → 2 → 3 → 4 → 5 → 6. Jeder Punkt ist ein eigener Branch und ein eigener PR. Beginne einen Punkt erst, wenn der vorige gemergt ist (immer von aktuellem `main` abzweigen).
 
 | Nr. | Thema | Repository | Datenbank | Stopp-Punkte |
@@ -303,6 +309,8 @@ Ein Admin kann die Liste der bekannten Spieler (`players`) pflegen, ohne SQL:
 4. **Liga-Zeilen ohne Spieler zuordnen:** Zeilen in `player_stats` mit `player_ref IS NULL` (zurzeit die vier doppelten Zeilen der Ewigen Tabelle, die der Nutzer von Hand klärt) bekommen einen Spieler.
 
 ### 3.2 Migration `supabase/migrations/20261114100000_player_admin.sql`
+
+> **Hinweis:** Dieser Abschnitt ist der ursprüngliche Entwurf. Umgesetzt wurde ein Zusammenführen, das gleiche Ligen addiert und auf Wunsch nur einzelne Ligen betrifft (siehe „Stand der Umsetzung“ oben).
 
 Vorab live und an der Probe prüfen (muss 0 liefern, sonst 🛑 dem Nutzer melden):
 ```sql

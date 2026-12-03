@@ -23,6 +23,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.5.3', date: '2026-12-03', kind: 'patch', prs: [45],
+    title: 'Zusammenführen: klarere Erfolgsmeldung',
+    changes: [
+      'Nach dem Zusammenführen nur in bestimmten Ligen heißt die Meldung jetzt „„A“ in 1 Liga mit „B“ zusammengeführt“ statt „ist jetzt“, weil beide Spieler bestehen bleiben.',
+      'Tests geschärft und Plan-Dokumentation an den tatsächlichen Stand angepasst.',
+    ],
+  },
+  {
     version: '3.5.2', date: '2026-11-23', kind: 'patch', prs: [44],
     title: 'Laufender Abend für Gäste nur lesbar',
     changes: [

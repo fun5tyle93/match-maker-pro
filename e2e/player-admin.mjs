@@ -184,7 +184,7 @@ check('Zusammenführen: Zusammenfassung nennt Quelle und Ziel und die Wahl „Ü
 const l1 = dialog.getByTestId('merge-league-Liga Eins'), l2 = dialog.getByTestId('merge-league-Liga Zwei');
 check('Vorschau: Liga Eins addiert (Pkt 10 + 5 = 15, Meister 1 + 3 = 4)', (await l1.innerText()).includes('Danach (addiert)') && (await l1.innerText()).includes('15 Pkt') && (await l1.innerText()).includes('4 M'), await l1.innerText());
 check('Vorschau: Liga Zwei wird übernommen (Anna hat dort keine Zeile)', (await l2.innerText()).includes('keine Zeile') && (await l2.innerText()).includes('Danach (Zeile wird übernommen)'), await l2.innerText());
-check('Zusammenführen: Hinweis auf die Ligenprüfung steht im Dialog', (await dialog.getByTestId('merge-check-hint').innerText()).includes('berechnet = gespeichert'));
+check('Zusammenführen: Hinweis auf die Ligenprüfung steht im Dialog', await dialog.getByTestId('merge-check-hint').count() === 1 && (await dialog.getByTestId('merge-check-hint').innerText()).includes('berechnet = gespeichert'));
 check('Zusammenführen „Überall“: keine Warnung zu künftigen Abenden', await dialog.getByTestId('merge-partial-warning').count() === 0);
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}/player-admin-merge-${process.env.W || 900}.png` });
@@ -204,13 +204,17 @@ await row('Dora Test').getByRole('button', { name: /Zusammenführen/ }).click();
 await dialog.getByPlaceholder('Spieler suchen…').fill('Ben');
 await dialog.getByRole('option', { name: 'Ben Test' }).click();
 await dialog.getByRole('radio', { name: /Nur in bestimmten Ligen/ }).click();
-check('Teil-Zusammenführen: Warnung zu künftigen Abenden mit dem Namen der Quelle', (await dialog.getByTestId('merge-partial-warning').innerText()).includes('„Dora Test“ bleibt als eigener Spieler bestehen'));
+// count() first: a missing element must give a FAIL line, not a 30-second wait and an abort
+check('Teil-Zusammenführen: Warnung zu künftigen Abenden mit dem Namen der Quelle', await dialog.getByTestId('merge-partial-warning').count() === 1 && (await dialog.getByTestId('merge-partial-warning').innerText()).includes('„Dora Test“ bleibt als eigener Spieler bestehen'));
 check('Teil-Zusammenführen: ohne gewählte Liga ist der Knopf gesperrt', await dialog.getByRole('button', { name: 'Zusammenführen' }).isDisabled());
 await dialog.getByRole('checkbox', { name: /Liga Eins/ }).click();
 check('Teil-Zusammenführen: nach Wahl einer Liga ist der Knopf frei', await dialog.getByRole('button', { name: 'Zusammenführen' }).isEnabled());
 await page.screenshot({ path: `${OUT}/player-admin-merge-partial-${process.env.W || 900}.png` });
 await dialog.getByRole('button', { name: 'Zusammenführen' }).click();
-await page.getByText(/ist jetzt „Ben Test“ \(in 1 Liga\)/).waitFor({ timeout: 5000 });
+// wait for the message of this merge (whatever its wording), then check the wording, so a wrong text is a FAIL line, not an abort
+const doraToast = page.locator('[data-sonner-toast]', { hasText: '„Dora Test“' });
+await doraToast.first().waitFor({ timeout: 5000 }).catch(() => {});
+check('Teil-Zusammenführen: Erfolgsmeldung „in 1 Liga mit … zusammengeführt“, nicht „ist jetzt“ (Dora bleibt bestehen)', await doraToast.filter({ hasText: '„Dora Test“ in 1 Liga mit „Ben Test“ zusammengeführt' }).count() === 1 && await doraToast.filter({ hasText: 'ist jetzt' }).count() === 0, await doraToast.allInnerTexts().then(t => t.join(' | ')));
 check('Teil-Zusammenführen: Liga Eins zu Ben addiert, Dora bleibt mit Liga Zwei und ihren Abenden', tables.players.some(p => p.id === P.dora) && !tables.player_stats.some(r => r.player_ref === P.dora && r.league_id === 'L1') && tables.player_stats.some(r => r.player_ref === P.dora && r.league_id === 'L2') && tables.player_stats.find(r => r.player_ref === P.ben && r.league_id === 'L1').points === 11);
 check('Teil-Zusammenführen: Summe jeder Spalte unverändert', JSON.stringify(totals()) === JSON.stringify(totalsBefore2));
 
@@ -227,6 +231,10 @@ await unassigned.getByRole('option', { name: 'Ben Test' }).click();
 await page.getByRole('alertdialog').getByText(/wird dem Spieler „Ben Test“ zugeordnet/).waitFor();
 await page.getByRole('alertdialog').getByRole('button', { name: 'Zuordnen' }).click();
 await page.getByTestId('unassigned').waitFor({ state: 'detached', timeout: 5000 });
+// inside the message of THIS action: an earlier merge message with the same hint may still be on screen
+const assignToast = page.locator('[data-sonner-toast]', { hasText: 'Zeile zugeordnet' });
+await assignToast.first().waitFor({ timeout: 5000 }).catch(() => {});
+check('Zuordnen: Erfolgsmeldung nennt die Ligenprüfung', await assignToast.filter({ hasText: 'Bitte in den betroffenen Ligen die Prüfung „berechnet = gespeichert“ ansehen.' }).count() === 1, await assignToast.allInnerTexts().then(t => t.join(' | ')));
 const s4 = tables.player_stats.find(r => r.id === 's4');
 check('Zuordnen: Zeile hat Spieler und dessen Namen, Zahlen unverändert', s4.player_ref === P.ben && s4.player_name === 'Ben Test' && s4.points === 4 && s4.championships === 2, JSON.stringify(s4));
 check('Zuordnen: die Karte verschwindet, wenn nichts mehr offen ist', await page.getByTestId('unassigned').count() === 0);
