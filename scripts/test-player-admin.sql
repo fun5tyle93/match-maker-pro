@@ -260,6 +260,7 @@ RESET ROLE;
 ROLLBACK TO falsche_rolle;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.role = 'authenticated';
+SET LOCAL request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000ad';   -- the admin account of the rehearsal database
 SELECT public.rename_player('00000000-0000-4000-8000-0000000000c1', 'Test Cem Neu');
 RESET ROLE;
 DO $$ BEGIN ASSERT (SELECT display_name FROM players WHERE id = '00000000-0000-4000-8000-0000000000c1') = 'Test Cem Neu', 'angemeldeter Nutzer durfte nicht umbenennen'; END $$;
