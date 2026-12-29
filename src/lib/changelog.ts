@@ -23,7 +23,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '3.5.5', date: '2026-12-29', kind: 'patch', prs: [],
+    version: '3.5.5', date: '2026-12-29', kind: 'patch', prs: [47],
     title: 'Schreibrechte nur noch für Admin-Konten',
     changes: [
       'Die Datenbank lässt nur noch die hinterlegten Admin-Konten schreiben, nicht mehr jedes angemeldete Konto.',
